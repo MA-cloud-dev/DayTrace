@@ -86,3 +86,35 @@ export function formatDateLabel(dateStr: string): string {
 export function isQuarterHour(time: string): boolean {
   return toMinutes(time) % TIME_STEP === 0
 }
+
+/**
+ * 将点击位置的 Y 坐标转为当天分钟数。
+ * @param y 点击位置相对于视口的 Y 坐标
+ * @param containerTop 时间轴容器相对视口的 top
+ */
+export function pixelToMinutes(y: number, containerTop: number): number {
+  return ((y - containerTop) / HOUR_HEIGHT) * 60
+}
+
+/** 将分钟数吸附到指定步长（默认 15 分钟） */
+export function snapToStep(minutes: number, step: number = TIME_STEP): number {
+  return Math.round(minutes / step) * step
+}
+
+/** 日期字符串加减天数，返回新的 YYYY-MM-DD */
+export function addDays(dateStr: string, n: number): string {
+  const d = new Date(dateStr + 'T00:00:00')
+  d.setDate(d.getDate() + n)
+  return toDateString(d)
+}
+
+/** 判断日期字符串是否为今天 */
+export function isToday(dateStr: string): boolean {
+  return dateStr === todayDateString()
+}
+
+/** 获取当前时间对应的当天分钟数 */
+export function currentMinutes(): number {
+  const now = new Date()
+  return now.getHours() * 60 + now.getMinutes()
+}

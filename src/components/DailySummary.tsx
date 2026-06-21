@@ -2,13 +2,16 @@ import { useMemo } from 'react'
 import type { TimeEntry, CategoryId } from '@/types'
 import { CATEGORIES, getCategory } from '@/constants/categories'
 import {
+  currentMinutes,
   durationMinutes,
   formatDuration,
+  isToday,
   MINUTES_PER_DAY,
 } from '@/utils/time'
 
 interface DailySummaryProps {
   entries: TimeEntry[]
+  date: string
 }
 
 interface SummaryItem {
@@ -18,8 +21,8 @@ interface SummaryItem {
   minutes: number
 }
 
-export default function DailySummary({ entries }: DailySummaryProps) {
-  const { recorded, unrecorded, items } = useMemo(() => {
+export default function DailySummary({ entries, date }: DailySummaryProps) {
+  const { recorded, unrecorded, total, items } = useMemo(() => {
     const byCategory = new Map<CategoryId, number>()
     let recorded = 0
     for (const e of entries) {
@@ -33,14 +36,17 @@ export default function DailySummary({ entries }: DailySummaryProps) {
       color: c.color,
       minutes: byCategory.get(c.id) ?? 0,
     })).filter((it) => it.minutes > 0)
+    // 今天只统计到当前时间；历史日期统计全天
+    const total = isToday(date) ? currentMinutes() : MINUTES_PER_DAY
     return {
       recorded,
-      unrecorded: Math.max(MINUTES_PER_DAY - recorded, 0),
+      unrecorded: Math.max(total - recorded, 0),
+      total,
       items,
     }
-  }, [entries])
+  }, [entries, date])
 
-  const recordedPct = Math.round((recorded / MINUTES_PER_DAY) * 100)
+  const recordedPct = total > 0 ? Math.round((recorded / total) * 100) : 0
 
   return (
     <aside className="rounded-xl border border-ink-200 bg-white p-4 shadow-sm">
@@ -60,6 +66,7 @@ export default function DailySummary({ entries }: DailySummaryProps) {
         </div>
         <div className="mt-1 text-xs text-ink-400">
           未记录 {formatDuration(unrecorded)}
+          {isToday(date) && total < MINUTES_PER_DAY ? '（截至当前）' : ''}
         </div>
       </div>
 

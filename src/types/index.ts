@@ -56,3 +56,42 @@ export interface ValidationResult {
   /** 错误信息，valid 为 true 时为空字符串 */
   error: string
 }
+
+/** 自然语言/AI 生成的草稿（未写入时间轴前） */
+export interface DraftEntry {
+  tempId: string
+  startTime: string
+  endTime: string
+  title: string
+  category: CategoryId
+  note?: string
+  /** AI/解析器给出的提示，例如模糊时间段处理说明 */
+  warning?: string
+}
+
+/** AI 解析结果 */
+export interface AIParseResult {
+  drafts: DraftEntry[]
+  /** 失败时附带错误信息 */
+  error?: { code: 'no_key' | 'network' | 'invalid_json' | 'empty'; message: string }
+}
+
+/** 时间轴模板 */
+export interface Template {
+  id: string
+  name: string
+  createdAt: string
+  entries: Array<{
+    startTime: string
+    endTime: string
+    title: string
+    category: CategoryId
+    note?: string
+  }>
+}
+
+/** 视图模式 */
+export type ViewMode = 'precise' | 'compact'
+
+/** 模板导入冲突策略 */
+export type ImportConflictStrategy = 'cancel' | 'overwrite' | 'skip-conflict'

@@ -10,6 +10,8 @@ interface EntryFormProps {
   mode: 'add' | 'edit'
   /** 编辑时传入的原始记录 */
   initialEntry?: TimeEntry | null
+  /** 新增模式下预填的时间范围（来自时间轴点击选择） */
+  prefillTimes?: { startTime: string; endTime: string } | null
   /** 同一天的已有记录（用于重叠校验） */
   existing: TimeEntry[]
   onClose: () => void
@@ -30,6 +32,7 @@ export default function EntryForm({
   open,
   mode,
   initialEntry,
+  prefillTimes,
   existing,
   onClose,
   onSubmit,
@@ -52,10 +55,19 @@ export default function EntryForm({
         category: initialEntry.category,
         note: initialEntry.note ?? '',
       })
+    } else if (mode === 'add' && prefillTimes) {
+      // 时间轴点击选择创建：预填时间，标题留空
+      setForm({
+        startTime: prefillTimes.startTime,
+        endTime: prefillTimes.endTime,
+        title: '',
+        category: 'study',
+        note: '',
+      })
     } else {
       setForm(EMPTY_FORM)
     }
-  }, [open, mode, initialEntry])
+  }, [open, mode, initialEntry, prefillTimes])
 
   // ESC 关闭
   useEffect(() => {

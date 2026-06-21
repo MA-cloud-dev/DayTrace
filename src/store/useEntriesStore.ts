@@ -63,6 +63,8 @@ interface EntryStore {
   deleteEntry: (id: string) => void
   /** 获取指定日期的全部记录（按开始时间升序） */
   getByDate: (date: string) => TimeEntry[]
+  /** 删除指定日期的所有记录（模板覆盖导入用） */
+  deleteAllByDate: (date: string) => void
   /** 清空所有记录 */
   clearAll: () => void
 }
@@ -113,6 +115,11 @@ export const useEntriesStore = create<EntryStore>()(
         get()
           .entries.filter((e) => e.date === date)
           .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+
+      deleteAllByDate: (date) =>
+        set((state) => ({
+          entries: state.entries.filter((e) => e.date !== date),
+        })),
 
       clearAll: () => set({ entries: [] }),
     }),

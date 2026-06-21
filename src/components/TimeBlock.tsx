@@ -1,6 +1,6 @@
 import { getCategory } from '@/constants/categories'
 import type { TimeEntry } from '@/types'
-import { toMinutes, durationMinutes, HOUR_HEIGHT } from '@/utils/time'
+import { toMinutes, durationMinutes, formatDuration, HOUR_HEIGHT } from '@/utils/time'
 
 interface TimeBlockProps {
   entry: TimeEntry
@@ -8,8 +8,12 @@ interface TimeBlockProps {
 }
 
 /**
- * 时间轴上的单个时间段块。
+ * 时间轴上的单个时间段块（精确模式）。
  * 高度由持续时间决定（由父容器通过 absolute 定位 + style 设置）。
+ * 信息层级：
+ * 1. 第一行：时间范围 + 分类标签 + 时长
+ * 2. 第二行：标题（加粗、分类色）
+ * 3. 第三行：备注（弱化，仅长时段显示）
  */
 export default function TimeBlock({ entry, onClick }: TimeBlockProps) {
   const cat = getCategory(entry.category)
@@ -29,8 +33,9 @@ export default function TimeBlock({ entry, onClick }: TimeBlockProps) {
       }}
       title={`${entry.startTime} - ${entry.endTime} ${entry.title}`}
     >
+      {/* 第一行：时间范围 + 分类标签 + 时长 */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] font-medium text-ink-500">
+        <span className="text-[11px] font-medium tabular-nums text-ink-500">
           {entry.startTime}–{entry.endTime}
         </span>
         <span
@@ -39,15 +44,20 @@ export default function TimeBlock({ entry, onClick }: TimeBlockProps) {
         >
           {cat.label}
         </span>
+        <span className="ml-auto text-[10px] tabular-nums text-ink-400">
+          {formatDuration(duration)}
+        </span>
       </div>
+      {/* 第二行：标题 */}
       <div
-        className="truncate text-sm font-medium text-ink-800"
+        className="truncate text-sm font-semibold"
         style={{ color: cat.color }}
       >
         {entry.title}
       </div>
+      {/* 第三行：备注（弱化，仅长时段显示） */}
       {duration >= 45 && entry.note ? (
-        <div className="mt-0.5 line-clamp-2 text-xs text-ink-500">{entry.note}</div>
+        <div className="mt-0.5 line-clamp-2 text-xs text-ink-400">{entry.note}</div>
       ) : null}
     </button>
   )
