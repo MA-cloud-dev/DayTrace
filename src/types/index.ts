@@ -72,8 +72,40 @@ export interface DraftEntry {
 /** AI 解析结果 */
 export interface AIParseResult {
   drafts: DraftEntry[]
+  /** 本次执行的操作指令（用于 UI 反馈，空表示首次纯生成） */
+  operations?: AIEntryOperation[]
+  /** 针对已保存记录的操作（前端分发到 store） */
+  savedOperations?: AIEntryOperation[]
   /** 失败时附带错误信息 */
   error?: { code: 'no_key' | 'network' | 'invalid_json' | 'empty'; message: string }
+}
+
+/** 修改层级（仅 update 操作有意义） */
+export type ChangeLevel = 'time' | 'title' | 'note'
+
+/** AI 返回的单条操作指令 */
+export interface AIEntryOperation {
+  /** 操作类型 */
+  type: 'add' | 'update' | 'delete'
+  /** update/delete 时指明目标草稿的 tempId（refId 解析后填入） */
+  tempId?: string
+  /** update/delete 时指明已保存记录的 entryId（AI 通过 entryId 字段直接返回） */
+  entryId?: string
+  /** 修改层级（仅 update 有意义） */
+  level?: ChangeLevel
+  /** 字段（add/update 按需提供） */
+  startTime?: string
+  endTime?: string
+  title?: string
+  category?: CategoryId
+  note?: string
+  warning?: string
+}
+
+/** 对话消息（后台维护历史，不展示） */
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
 }
 
 /** 时间轴模板 */

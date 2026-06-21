@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TimeEntry } from '@/types'
-import {
-  fromMinutes,
-  isOverlap,
-  snapToStep,
-  MINUTES_PER_DAY,
-  TIME_STEP,
-} from '@/utils/time'
+import { fromMinutes, isOverlap, MINUTES_PER_DAY } from '@/utils/time'
 
 /** 选择状态 */
 type SelectionState = 'idle' | 'first-picked' | 'done'
@@ -40,7 +34,7 @@ export interface UseTimelineSelectionResult {
  * 流程：idle → 第一次点击(first-picked) → 第二次点击(done) → reset
  *
  * - 第二次点击早于第一次时自动交换
- * - 吸附到 15 分钟粒度
+ * - 1 分钟精度（点击位置取整到分钟）
  * - 与已有记录重叠时标记 hasConflict
  */
 export function useTimelineSelection(
@@ -81,12 +75,11 @@ export function useTimelineSelection(
 
   const handleFirstClick = useCallback(
     (minutes: number) => {
-      const snapped = snapToStep(minutes, TIME_STEP)
-      // 边界约束 00:00 - 24:00
+      // 1 分钟精度：取整到分钟
+      const snapped = Math.round(minutes)
       const clamped = Math.max(0, Math.min(snapped, MINUTES_PER_DAY))
       setFirstMin(clamped)
       setState('first-picked')
-      // 初始预览为同一点（0 时长），仅作标记
       setPreview({
         startTime: fromMinutes(clamped),
         endTime: fromMinutes(clamped),
@@ -99,12 +92,12 @@ export function useTimelineSelection(
   const handleMouseMove = useCallback(
     (minutes: number) => {
       if (state !== 'first-picked' || firstMin === null) return
-      const snapped = snapToStep(minutes, TIME_STEP)
+      const snapped = Math.round(minutes)
       const clamped = Math.max(0, Math.min(snapped, MINUTES_PER_DAY))
-      // 保证预览至少有一个 step 的长度，便于看到
+      // 保证预览至少有 1 分钟长度，便于看到
       let endMin = clamped
       if (endMin === firstMin) {
-        endMin = Math.min(firstMin + TIME_STEP, MINUTES_PER_DAY)
+        endMin = Math.min(firstMin + 1, MINUTES_PER_DAY)
       }
       setPreview(buildPreview(firstMin, endMin))
     },
@@ -114,10 +107,10 @@ export function useTimelineSelection(
   const handleSecondClick = useCallback(
     (minutes: number): SelectionPreview | null => {
       if (state !== 'first-picked' || firstMin === null) return null
-      const snapped = snapToStep(minutes, TIME_STEP)
+      const snapped = Math.round(minutes)
       const clamped = Math.max(0, Math.min(snapped, MINUTES_PER_DAY))
-      // 若第二次点击与第一次几乎相同，视为取消
-      if (Math.abs(clamped - firstMin) < TIME_STEP) {
+      // 1 分钟内视为同一位置，取消选择
+      if (Math.abs(clamped - firstMin) < 1) {
         cancel()
         return null
       }

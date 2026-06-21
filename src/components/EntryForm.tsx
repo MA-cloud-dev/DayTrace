@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { CATEGORIES } from '@/constants/categories'
 import type { EntryFormData, TimeEntry, CategoryId } from '@/types'
 import { validateEntry } from '@/utils/validation'
-import { TIME_STEP } from '@/utils/time'
 
 interface EntryFormProps {
   open: boolean
@@ -133,7 +132,7 @@ export default function EntryForm({
               </label>
               <input
                 type="time"
-                step={TIME_STEP * 60}
+                step={60}
                 value={form.startTime}
                 onChange={(e) => update('startTime', e.target.value)}
                 className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-800 outline-none focus:border-ink-400 focus:ring-1 focus:ring-ink-300"
@@ -145,7 +144,7 @@ export default function EntryForm({
               </label>
               <input
                 type="time"
-                step={TIME_STEP * 60}
+                step={60}
                 value={form.endTime}
                 onChange={(e) => update('endTime', e.target.value)}
                 className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-800 outline-none focus:border-ink-400 focus:ring-1 focus:ring-ink-300"

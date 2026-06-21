@@ -77,9 +77,15 @@ export default function TimelinePage() {
     setEditingEntry(null)
   }
 
-  // 自然语言批量导入
+  // 自然语言批量导入（冲突覆盖：先删旧再写新）
   const handleNLImport = (items: EntryFormData[]) => {
-    items.forEach((data) => addEntry(data, date))
+    items.forEach((data) => {
+      const conflict = entries.filter((ce) =>
+        isOverlap(data.startTime, data.endTime, ce.startTime, ce.endTime),
+      )
+      conflict.forEach((ce) => deleteEntry(ce.id))
+      addEntry(data, date)
+    })
     setNlOpen(false)
   }
 
@@ -268,6 +274,8 @@ export default function TimelinePage() {
         existing={entries}
         onClose={() => setNlOpen(false)}
         onImport={handleNLImport}
+        onUpdateExisting={(entryId, data) => updateEntry(entryId, data)}
+        onDeleteExisting={(entryId) => deleteEntry(entryId)}
       />
 
       {/* 模板面板 */}
