@@ -8,12 +8,11 @@ import type {
 } from '@/types'
 import { CATEGORIES } from '@/constants/categories'
 import { isOverlap } from '@/utils/time'
-
-const API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY as string | undefined
-const BASE_URL =
-  (import.meta.env.VITE_DEEPSEEK_BASE_URL as string | undefined) ??
-  'https://api.deepseek.com'
-const MODEL = (import.meta.env.VITE_DEEPSEEK_MODEL as string | undefined) ?? 'deepseek-chat'
+import {
+  useAIConfigStore,
+  DEFAULT_AI_BASE_URL,
+  DEFAULT_AI_MODEL,
+} from '@/store/useAIConfigStore'
 
 /** 生成草稿 tempId */
 function tempId(): string {
@@ -261,16 +260,18 @@ export async function parseWithAI(params: ParseWithAIParams): Promise<AIParseRes
     return { drafts: [], error: { code: 'empty', message: '请输入内容' } }
   }
 
-  if (!API_KEY) {
+  const { apiKey, baseUrl, model } = useAIConfigStore.getState()
+  if (!apiKey) {
     return {
       drafts: [],
       error: {
         code: 'no_key',
-        message:
-          '未配置 API Key。请在 .env.local 中设置 VITE_DEEPSEEK_API_KEY，或使用「新增记录」手动创建。',
+        message: '未配置 API Key。请点击顶部「设置」填写 API Key 后重试。',
       },
     }
   }
+  const BASE_URL = baseUrl || DEFAULT_AI_BASE_URL
+  const MODEL = model || DEFAULT_AI_MODEL
 
   const userPrompt = `用户输入：${trimmed}\n\n当前草稿：\n${formatDraftsForPrompt(currentDrafts)}\n\n已有时间轴记录：${formatExistingForPrompt(existing)}`
 
@@ -283,7 +284,7 @@ export async function parseWithAI(params: ParseWithAIParams): Promise<AIParseRes
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: MODEL,

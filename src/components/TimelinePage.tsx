@@ -10,6 +10,7 @@ import EntryForm from './EntryForm'
 import ConfirmDialog from './ConfirmDialog'
 import NaturalLanguagePanel from './NaturalLanguagePanel'
 import TemplatePanel from './TemplatePanel'
+import AISettingsPanel from './AISettingsPanel'
 
 export default function TimelinePage() {
   const [date, setDate] = useState(todayDateString())
@@ -26,6 +27,7 @@ export default function TimelinePage() {
   const [pendingDelete, setPendingDelete] = useState<TimeEntry | null>(null)
   const [nlOpen, setNlOpen] = useState(false)
   const [tplOpen, setTplOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('precise')
 
   // 时间轴点击选择
@@ -131,6 +133,18 @@ export default function TimelinePage() {
       <div className="mb-5 flex items-center justify-between gap-2">
         <DateNavigator date={date} onChange={setDate} />
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-ink-200 px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:bg-ink-100"
+            aria-label="AI 设置"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span className="hidden sm:inline">设置</span>
+          </button>
           <button
             type="button"
             onClick={() => setNlOpen(true)}
@@ -286,6 +300,9 @@ export default function TimelinePage() {
         onClose={() => setTplOpen(false)}
         onImport={handleTemplateImport}
       />
+
+      {/* AI 设置面板 */}
+      <AISettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   )
 }
