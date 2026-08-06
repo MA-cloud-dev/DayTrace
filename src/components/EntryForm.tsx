@@ -161,7 +161,7 @@ export default function EntryForm({
               type="text"
               value={form.title}
               onChange={(e) => update('title', e.target.value)}
-              placeholder="例如：复习计算机网络"
+              placeholder="例如：复习计算机网络-62743259"
               maxLength={60}
               className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-800 outline-none focus:border-ink-400 focus:ring-1 focus:ring-ink-300"
             />
